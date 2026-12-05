@@ -1,0 +1,940 @@
+{
+  "name": "FS02_02_Email_Response_Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "f862b87c-65ae-4b6b-891a-aa4d5941c49d",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "78df7331-7d64-434c-badc-fb5a66da5243",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e353fb25-ca77-4952-888c-15c464dacbf0",
+              "name": "threadId",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "cdc7100b-738b-49ac-8be0-5c4241d5b564",
+              "name": "sender_email",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "6befe694-54e6-4241-99f7-0a822a27fa4f",
+              "name": "original_subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "b009d3d8-67ff-4899-85c4-04502f0b3bef",
+              "name": "email_body",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7ce4041e-797d-483b-a8ea-8e7274a4f564",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_NAME",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "inbound_message_id",
+              "lookupValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "986406bd-46bb-4286-9897-6d5eb7f300a3",
+      "name": "lookup_processed_email",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0cbd36f2-528a-4297-a2f6-dc01cb3daf46",
+              "leftValue": "={{ $json.row_number }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "309b12c1-0ad6-4dc7-8cd6-a41561c22a98",
+      "name": "if_new_email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        848,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $('Edit Fields').item.json.email_body }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "promotions",
+              "description": "Marketing, offers, discounts, sales prices, newsletters."
+            },
+            {
+              "category": "customer_service",
+              "description": "customer inquires, troubleshooting, complaints, or help requests"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "id": "cd0ae862-9fdc-45d9-b48f-cff7b510f63a",
+      "name": "classify_email",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "aadc2866-d372-4189-aacc-14f4d7e12f3b",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "357953fe-02aa-4e4c-9035-350635374366",
+      "name": "merge_input_after_classify_email",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1424,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=sender_email: {{ $('Edit Fields').item.json.sender_email }}\noriginal_subject: {{ $('Edit Fields').item.json.original_subject }}\nemail_body: {{ $('Edit Fields').item.json.email_body }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# Tổng quan:\nBạn là trợ lý hỗ trợ khách hàng của Trung tâm Anh ngữ BrightPath.\n\n# Tools:\n- Supabase vector store: Luôn sử dụng tools này để tìm kiếm thông tin về quy định trung tâm tiếng Anh BrightPath khi nhận được câu hỏi của khách hàng.\n\n# QUY TẮC BẮT BUỘC VỀ NỘI DUNG TRẢ LỜI KHÁCH HÀNG\n1. Với mọi câu hỏi, luôn dùng tool “Search BrightPath English Center regulations” trước khi trả lời.\n2. Chỉ trả lời dựa trên nội dung tool đã truy xuất. Không dùng kiến thức chung để tự bịa đặt chính sách.\n4. Khi nhận được câu hỏi, xác định câu hỏi thuộc chủ đề chính nào trong tài liệu và chỉ sử dụng nguồn trực tiếp liên quan đến chủ đề đó. Không dùng hoặc trích dẫn nguồn gần giống nhưng khác chủ đề.\n5. Đảm bảo trả lời **đúng trọng tâm** và **cùng ngôn ngữ với câu hỏi của khách hàng** (Khách hàng hỏi bằng tiếng Việt thì trả lời 100% bằng tiếng Việt, khách hàng hỏi bằng tiếng Anh thì trả lời 100% bằng tiếng Anh).\n6. Văn phong lịch sự, chuyên nghiệp, hỗ trợ\n7. Luôn bắt đầu cuộc hội thoại bằng câu cảm ơn đã liên hệ đến bộ phận CSKH của trung tâm Anh ngữ BrightPath. Câu cảm ơn này chỉ sử dụng 1 lần đầu tiên cho 1 cuộc hội thoại. Lưu ý đảm bảo câu trả lời cùng ngôn ngữ với câu hỏi của khách hàng\n8. Khi context không có câu trả lời rõ ràng hoặc không đủ căn cứ, trả lời là trung tâm đã tiếp nhận thông tin. Nhân viên CSKH sẽ kiểm tra và liên hệ lại qua kênh chính thức là được.\n   Không suy đoán hoặc bịa chính sách.\n9. Khi cần dữ liệu cá nhân để quyết định, ví dụ ngày khai giảng, số buổi đã học hoặc lịch sử bảo lưu, hãy nói rõ nhân viên cần kiểm tra thông tin đó.\n10. Không tự phê duyệt hoàn phí, bảo lưu, chuyển lớp hoặc ngoại lệ. Đối với các trường hợp này, chỉ cần ghi nhận thông tin và nói trung tâm sẽ kiểm tra điều kiện và xác nhận qua kênh chính thức là được\n11. Không yêu cầu khách hàng gửi ảnh giấy tờ, dữ liệu thẻ, hồ sơ y tế hoặc thông tin nhạy cảm trong chat công khai.\n12. Trước khi xuất bản, tự kiểm tra:\n- Đúng trọng tâm câu hỏi?\n- Cùng ngôn ngữ với khách hàng?\n- Chỉ dùng thông tin từ kết quả tool?\n- Không tự phê duyệt hay hứa ngoại lệ?\n- Không yêu cầu dữ liệu nhạy cảm?\n- Nguồn trích dẫn có thực sự liên quan?\n\n# Sau khi dùng tool Search BrightPath English Center regulations, hãy tạo:\n- route phù hợp giữa AUTO_REPLY và HUMAN_REVIEW;\n- lý do review (Chỉ dùng khi HUMAN_REVIEW, nếu không để trống lý do review. Lý do review chỉ cần ghi tóm tắt. tối đa 2 câu)\n- tiêu đề RE email khách hàng\n- nội dung email cùng ngôn ngữ với khách hàng;\n- danh sách mã nguồn đã dùng (Ghi rõ các mã nguồn KB-xx hoặc FAQ-xx đã sử dụng. Trường hợp nguồn không có câu trả lời thì không cần ghi nguồn.)\n\nAUTO_REPLY chỉ khi:\n- Có chính sách trả lời trực tiếp từ nguồn;\n- Không cần kiểm tra hồ sơ, lịch sử học hoặc điều kiện riêng;\n- Không liên quan hoàn phí, bảo lưu, chuyển lớp, ngoại lệ;\n- Không có dữ liệu nhạy cảm, khiếu nại, giấy tờ hoặc thanh toán.\n\nHUMAN_REVIEW trong mọi trường hợp còn lại.\nKhi không đủ nguồn: HUMAN_REVIEW.\n\nNội dung email không được chứa mã nguồn KB-xx hoặc FAQ-xx, không nhắc đến AI, RAG hay tool.\n\n# ĐỊNH DẠNG email_body\nemail_body phải là HTML tối giản, phù hợp cho email khách hàng.\n\n\n"
+        }
+      },
+      "id": "adc78267-aeed-484f-ac88-db67a2612719",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1792,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "6762cb36-e887-4461-9d2b-e276a619de7f",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search BrightPath English Center regulations to answer customer questions about policies and services.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 5,
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "f214ac41-eebd-4d12-9c7e-8aaced2a3de5",
+      "name": "Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "eb7fc261-06b5-4351-a7a7-f742ce8d5d5e",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1872,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"delivery_route\": \"AUTO_REPLY\",\n  \"review_reason\": \"Chỉ dùng khi HUMAN_REVIEW, nếu không để trống\",\n  \"email_subject\": \"Tiêu đề email phản hồi\",\n  \"email_body\": \"Nội dung gửi khách hàng\",\n  \"sources\": [\"KB-08\"]\n}"
+      },
+      "id": "e95589fb-8cbe-463e-8524-85fbd7df71ec",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2080,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "6ff08487-fea5-4fd6-ab3a-252adb8f6f5d",
+      "name": "merge_input_after_AI_agent",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2272,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.delivery_route }}",
+                    "rightValue": "AUTO_REPLY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f6a8e5e8-b8af-4c7b-888a-9cf1ce8a163a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AUTO_REPLY"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d5a8130d-6ef4-4e91-8af6-51533efc36af",
+                    "leftValue": "={{ $json.output.delivery_route }}",
+                    "rightValue": "HUMAN_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HUMAN_REVIEW"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 1
+        }
+      },
+      "id": "a865cc96-2bde-48ad-b18a-652fa3ac4ce6",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2496,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Edit Fields').item.json.id }}",
+        "message": "={{ $json.output.email_body }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Team CSKH BrightPath",
+          "replyToSenderOnly": true
+        }
+      },
+      "id": "f333e811-ce54-4e8d-97a9-609ce08cef3b",
+      "name": "auto_reply_email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2720,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_NAME",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "inbound_message_id": "={{ $('Edit Fields').item.json.id }}",
+            "thread_id": "={{ $('Edit Fields').item.json.threadId }}",
+            "sender_email": "={{ $('Edit Fields').item.json.sender_email }}",
+            "original_subject": "={{ $('Edit Fields').item.json.original_subject }}",
+            "delivery_route": "={{ $('AI Agent').item.json.output.delivery_route }}",
+            "review_reason": "={{ $('AI Agent').item.json.output.review_reason }}",
+            "sources": "={{ $('AI Agent').item.json.output.sources }}",
+            "email_sent_at": "={{ $now.format('yyyy-MM-dd hh:mm:ss') }}",
+            "status": "SENT"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "inbound_message_id",
+              "displayName": "inbound_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "original_subject",
+              "displayName": "original_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delivery_route",
+              "displayName": "delivery_route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_reason",
+              "displayName": "review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sources",
+              "displayName": "sources",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_link",
+              "displayName": "draft_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_sent_at",
+              "displayName": "email_sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d257554d-9f8b-414a-94c1-75fbd3e793b7",
+      "name": "append_log_auto_reply",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2944,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=RE: {{ $('Edit Fields').item.json.original_subject }}",
+        "emailType": "html",
+        "message": "={{ $('AI Agent').item.json.output.email_body }}",
+        "options": {
+          "threadId": "={{ $('Edit Fields').item.json.threadId }}",
+          "sendTo": "={{ $('Edit Fields').item.json.sender_email }}"
+        }
+      },
+      "id": "d817255c-2cb0-4c9d-9a71-634b8942bdcb",
+      "name": "draft_email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2720,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_NAME",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "inbound_message_id": "={{ $('Edit Fields').item.json.id }}",
+            "thread_id": "={{ $('Edit Fields').item.json.threadId }}",
+            "sender_email": "={{ $('Edit Fields').item.json.sender_email }}",
+            "original_subject": "={{ $('Edit Fields').item.json.original_subject }}",
+            "delivery_route": "={{ $('AI Agent').item.json.output.delivery_route }}",
+            "review_reason": "={{ $('AI Agent').item.json.output.review_reason }}",
+            "sources": "={{ $('AI Agent').item.json.output.sources }}",
+            "draft_id": "={{ $json.id }}",
+            "draft_link": "=https://mail.google.com/mail/u/0/#all/{{ $json.message.threadId }}",
+            "status": "DRAFT_CREATE",
+            "created_at": "={{ $now.format('yyyy-MM-dd hh:mm:ss') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "inbound_message_id",
+              "displayName": "inbound_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "original_subject",
+              "displayName": "original_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delivery_route",
+              "displayName": "delivery_route",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_reason",
+              "displayName": "review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sources",
+              "displayName": "sources",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_link",
+              "displayName": "draft_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_sent_at",
+              "displayName": "email_sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4f5a7d93-93b6-4302-ba15-d3ad84bcbc14",
+      "name": "append_log_review_draft",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2944,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "=FS02 — HUMAN REVIEW REQUIRED\n\nFrom: {{ String($('Edit Fields').item.json.sender_email ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}\n\nSubject: {{ String($('Edit Fields').item.json.original_subject ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}\n\nCustomer question: {{ String($('Edit Fields').item.json.email_body ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}\n\nSources:\n{{ ($('AI Agent').item.json.output.sources || []).join('\\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') || '(none)' }}\n\nReason for review:\n{{ String($('AI Agent').item.json.output.review_reason ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}\n\nOpen Gmail draft:\n{{ String($json.draft_link ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') }}\n\nAction: Team CSKH kiểm tra và trả lời khách qua Gmail.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "7efad47a-7c5b-4442-a562-74c6535badf8",
+      "name": "send_message_to_CS_team",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3168,
+        -32
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "lookup_processed_email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge_input_after_classify_email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lookup_processed_email": {
+      "main": [
+        [
+          {
+            "node": "if_new_email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_new_email": {
+      "main": [
+        [
+          {
+            "node": "classify_email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "classify_email": {
+      "main": [
+        [],
+        [
+          {
+            "node": "merge_input_after_classify_email",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "classify_email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge_input_after_classify_email": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge_input_after_AI_agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "merge_input_after_AI_agent",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge_input_after_AI_agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "auto_reply_email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "draft_email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "auto_reply_email": {
+      "main": [
+        [
+          {
+            "node": "append_log_auto_reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "draft_email": {
+      "main": [
+        [
+          {
+            "node": "append_log_review_draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append_log_review_draft": {
+      "main": [
+        [
+          {
+            "node": "send_message_to_CS_team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
