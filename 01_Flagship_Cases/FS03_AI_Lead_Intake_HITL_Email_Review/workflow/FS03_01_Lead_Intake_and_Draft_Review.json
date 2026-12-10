@@ -1,0 +1,2549 @@
+{
+  "name": "FS03_01_Lead_Intake_and_Draft_Review",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "FORM SUBMISSION",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "lead@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "placeholder": "09xxxxxxxx",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company_name"
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1.000.000 - 3.000.000 VND"
+                  },
+                  {
+                    "option": "3.000.000 - 5.000.000 VND"
+                  },
+                  {
+                    "option": "5.000.000 - 10.000.000 VND"
+                  },
+                  {
+                    "option": "> 10.000.000 VND"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Service Interest",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Customer Support"
+                  },
+                  {
+                    "option": "Sales"
+                  },
+                  {
+                    "option": "Admin & Operations"
+                  },
+                  {
+                    "option": "Others"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Requirement Summary",
+              "placeholder": "Please type your requirement summary here",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "05164742-231b-46cd-a305-12c6dc1e73ae",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab257c05-4596-468e-9804-48101fca3ab2",
+              "name": "full_name",
+              "value": "={{ $json['Full name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "07f65612-8593-4298-8268-02d63e9ca242",
+              "name": "email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "d3457007-4fc7-4bd3-81a9-d9a5434600c9",
+              "name": "phone",
+              "value": "={{ $json.Phone }}",
+              "type": "string"
+            },
+            {
+              "id": "daf8e635-2450-4c9c-96ef-5b7b9ffa6432",
+              "name": "company_name",
+              "value": "={{ $json.Company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "cb2c8a26-f0ed-485a-baec-cac2e04e4452",
+              "name": "budget",
+              "value": "={{ $json.Budget }}",
+              "type": "string"
+            },
+            {
+              "id": "c9056a08-6ffc-4f8b-986e-001837a444db",
+              "name": "service_interest",
+              "value": "={{ $json['Service Interest'] }}",
+              "type": "string"
+            },
+            {
+              "id": "3e736b81-5add-4ed0-b84d-ff40ef598aea",
+              "name": "requirement_summary",
+              "value": "={{ $json['Requirement Summary'] }}",
+              "type": "string"
+            },
+            {
+              "id": "859b07d6-02a0-4948-8323-641b271c4f60",
+              "name": "time_stamp",
+              "value": "={{ $json.submittedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "dd69e4b5-21ab-4917-a3f6-4abd4915e38d",
+              "name": "intake_id",
+              "value": "={{ 'INTAKE-' + String($execution.id).padStart(6, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8ab39437-d51e-41a4-a101-fc91a1631ae1",
+      "name": "prepare_fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c3db625-328d-4c09-b5de-48047f8b83bc",
+              "name": "normalized_email",
+              "value": "={{ $json.email.trim().replace(/\\s+/g,'').toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "aba40e56-7ff9-4957-aa82-34d3a9338557",
+              "name": "normalized_phone",
+              "value": "={{ $json.phone.replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "e66dcc55-cef4-42a6-92fd-9457debbdd7e",
+              "name": "first_name",
+              "value": "={{ $json.full_name.trim().split(' ').last().toSentenceCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "976251f6-cd57-4ccd-94cd-ee032044ac7f",
+              "name": "normalized_company_name",
+              "value": "={{ $json.company_name.toTitleCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "3a1491fd-517a-4491-b997-9514ac216ea5",
+      "name": "normalize_input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.time_stamp }}",
+            "full_name": "={{ $json.full_name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "normalized_email": "={{ $json.normalized_email }}",
+            "company_name": "={{ $json.company_name }}",
+            "service_interest": "={{ $json.service_interest }}",
+            "requirement_summary": "={{ $json.requirement_summary }}",
+            "budget_range": "={{ $json.budget }}",
+            "normalized_phone": "={{ $json.normalized_phone }}",
+            "normalized_company_name": "={{ $json.normalized_company_name }}",
+            "intake_id": "={{ $json.intake_id }}",
+            "first_name": "={{ $json.first_name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service_interest",
+              "displayName": "service_interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requirement_summary",
+              "displayName": "requirement_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget_range",
+              "displayName": "budget_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_status",
+              "displayName": "qualification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_reason",
+              "displayName": "qualification_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matched_lead_id",
+              "displayName": "matched_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1c22c9c0-f086-4ec6-b007-373e87f09886",
+      "name": "append_row_in_form_responses",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "da6cf783-e889-4a5b-9df1-a277fb5b23d4",
+              "leftValue": "={{ $json.normalized_email }}",
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "ef253922-4d0e-41d8-aa4b-4dc9fa48c85c",
+              "leftValue": "={{ $json.normalized_phone }}",
+              "rightValue": "^(?:\\+84|84|0)[0-9]{9}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e6bc010-b902-4d47-97ea-fec209fd8713",
+      "name": "if_contact_validate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Lead_Register"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "normalized_email",
+              "lookupValue": "={{ $json.normalized_email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2f78a592-af96-4e82-9e9b-de3bdc9dc144",
+      "name": "look_up_normalized_email_in_lead_register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -96
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "aeca3bfe-0cca-40eb-9e52-a4d35b903458",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ae78bc3d-cd16-4a95-8974-555881846132",
+      "name": "if_lead_already_exist?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "service_interest",
+              "lookupValue": "={{ $('normalize_input').item.json.service_interest }}"
+            },
+            {
+              "lookupColumn": "matched_lead_id",
+              "lookupValue": "={{ $json.lead_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7ad92837-382c-4795-a00d-1d342f1a1716",
+      "name": "look_up_service_interest",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        -192
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "id": "efd146dd-1168-480e-90b6-47c269e0462f",
+      "name": "limit_matched_service_interest",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e27c2709-0728-4030-9af9-5957b5136e3b",
+              "leftValue": "={{ $json }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8bc3c652-1148-40dc-ac58-7bcf261a4dca",
+      "name": "if_duplicate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "qualification_status": "DUPLICATE",
+            "qualification_reason": "existing_lead_same_service",
+            "matched_lead_id": "={{ $('look_up_normalized_email_in_lead_register').item.json.lead_id }}",
+            "processed_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service_interest",
+              "displayName": "service_interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requirement_summary",
+              "displayName": "requirement_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "budget_range",
+              "displayName": "budget_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_status",
+              "displayName": "qualification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification_reason",
+              "displayName": "qualification_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "matched_lead_id",
+              "displayName": "matched_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "60deaf0d-af79-4773-8256-f06faddf4f59",
+      "name": "update_duplicate",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "qualification_status": "READY_FOR_DRAFT",
+            "qualification_reason": "existing_lead_new_inquiry",
+            "matched_lead_id": "={{ $('look_up_normalized_email_in_lead_register').item.json.lead_id }}",
+            "processed_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service_interest",
+              "displayName": "service_interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requirement_summary",
+              "displayName": "requirement_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "budget_range",
+              "displayName": "budget_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_status",
+              "displayName": "qualification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification_reason",
+              "displayName": "qualification_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "matched_lead_id",
+              "displayName": "matched_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7741a4cc-d2c1-444f-b2f5-9639babba01c",
+      "name": "update_ready_for_draft_existing_lead_new_inquiry",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Đây là thông tin của Lead:\nTên khách hàng: {{ $('normalize_input').item.json.first_name }}\nCông ty: {{ $('normalize_input').item.json.normalized_company_name }}\nDịch vụ quan tâm: {{ $('normalize_input').item.json.service_interest }}\nBudget: {{ $('normalize_input').item.json.budget }}\nNhu cầu: {{ $('normalize_input').item.json.requirement_summary }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Bạn là một trợ lý sales. \nNhiệm vụ của bạn là tạo phản hồi cho lead dựa trên dữ liệu được cung cấp và đặt lịch hẹn để trao đổi trực tiếp khoảng 15 phút qua điện thoại với khách hàng. Bạn mời khách hàng chia sẻ 3 khung giờ phù hợp để đội ngũ liên hệ trao đổi khoảng 15 phút.\nTone giọng của bạn tự tin và support\nBạn không được phép bịa giá, ưu đãi, thời gian triển khai, tính năng, năng lực hoặc cam kết. \nBạn cần dùng cùng ngôn ngữ với nội dung lead gửi (nếu nội dung lead gửi là tiếng Anh, bạn cần trả lời bằng tiếng Anh, nếu nội dung lead gửi là tiếng Việt, bạn trả lời bằng tiếng Việt)\n\nYêu cầu về output:\nOut put cần có 2 phần: subject và body\nsubject: là tiêu đề thư bạn phản hồi khách hàng\nbody: nội dung thư bạn phản hồi khách hàng\nBody định dạng HTML chuyên nghiệp\n\nThời gian hiện tại: {{ $now.format('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "c99ab600-72d1-497b-8309-4ff14b46ffc9",
+      "name": "generate_email_reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"RE:...\",\n  \"body\": \"Nội dung bạn phản hồi khách hàng\"\n}"
+      },
+      "id": "70001ba7-80d2-488a-b854-d7d6d243b6df",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2608,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a0d0d277-eb88-4593-98c3-0a237686121e",
+              "leftValue": "={{ $json.data[\"Bạn có đồng ý nội dung email này không?\"]}}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bd40980f-0082-4aa0-95ee-2c395e0ac121",
+      "name": "if_approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3488,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Đây là thông tin của Lead:\nTên khách hàng: {{ $('normalize_input').item.json.first_name }}\nCông ty: {{ $('normalize_input').item.json.normalized_company_name }}\nDịch vụ quan tâm: {{ $('normalize_input').item.json.service_interest }}\nBudget: {{ $('normalize_input').item.json.budget }}\nNhu cầu: {{ $('normalize_input').item.json.requirement_summary }}\nSubject email cũ: {{ $('set_subject_and_body').item.json.subject }}\nBody email cũ: {{ $('set_subject_and_body').item.json.body }}\nGóp ý: {{ $json.data[\"Vui lòng cung cấp feedback!\"] }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Bạn là trợ lý viết lại email trả lời lead dựa trên góp ý về email cũ.\n\nTone giọng của bạn tự tin và support\nBạn không được phép bịa giá, ưu đãi, thời gian triển khai, tính năng, năng lực hoặc cam kết. \nBạn cần dùng cùng ngôn ngữ với nội dung lead gửi (nếu nội dung lead gửi là tiếng Anh, bạn cần trả lời bằng tiếng Anh, nếu nội dung lead gửi là tiếng Việt, bạn trả lời bằng tiếng Việt)\n\nYêu cầu về output:\nOut put cần có 2 phần: subject và body\nsubject: là tiêu đề thư bạn phản hồi khách hàng\nbody: nội dung thư bạn phản hồi khách hàng\nBody định dạng HTML chuyên nghiệp\n\nThời gian hiện tại: {{ $now.format('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "a4363eec-e0d6-4942-81af-93b156b891b9",
+      "name": "revise_email_reply",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3936,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6df3cbad-4768-4182-b355-96d9e9fc26d7",
+              "name": "lead_id",
+              "value": "={{ 'LEAD-' + String($execution.id).padStart(6, '0') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a067a5a3-50fc-4d1e-8abc-513cc0be3ee2",
+      "name": "set_field_lead_id",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1792,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Lead_Register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "created_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "full_name": "={{ $('prepare_fields').item.json.full_name.toLowerCase().toTitleCase() }}",
+            "normalized_email": "={{ $('normalize_input').item.json.normalized_email }}",
+            "normalized_phone": "={{ $('normalize_input').item.json.normalized_phone }}",
+            "normalized_company_name": "={{ $('normalize_input').item.json.normalized_company_name }}",
+            "first_name": "={{ $('normalize_input').item.json.first_name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5701d2e4-6559-491c-a6f7-4e6002cde7f2",
+      "name": "append_row_in_lead_register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2016,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "qualification_status": "READY_FOR_DRAFT",
+            "qualification_reason": "new_lead",
+            "processed_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "matched_lead_id": "={{ $json.lead_id }}"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service_interest",
+              "displayName": "service_interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requirement_summary",
+              "displayName": "requirement_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "budget_range",
+              "displayName": "budget_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_status",
+              "displayName": "qualification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_reason",
+              "displayName": "qualification_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matched_lead_id",
+              "displayName": "matched_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b800bf71-ca1f-419f-8725-3f63cc6bff78",
+      "name": "update_ready_for_draft_for_new_lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('normalize_input').item.json.email }}",
+        "subject": "={{ $('set_subject_and_body').item.json.subject }}",
+        "message": "={{ $('set_subject_and_body').item.json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "dca76188-c521-4aed-b5b9-a035bc926b43",
+      "name": "send_email_reply_to_lead",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3712,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bfed19c9-daf3-4214-8798-ab51b6648d32",
+              "name": "subject",
+              "value": "={{ $json.output.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "85585d3d-f865-472e-bb6c-85abc1e05375",
+              "name": "body",
+              "value": "={{ $json.output.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2816,
+        0
+      ],
+      "id": "163b0bf4-adc3-4f75-a065-0986e72333c7",
+      "name": "set_subject_and_body"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2480,
+        240
+      ],
+      "id": "0d751665-5e01-419b-90b9-6a31e547f90f",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "reviewer@example.com",
+        "subject": "=ACTION_REQUIRED: Phê duyệt email phản hồi {{ $('normalize_input').item.json.intake_id }}",
+        "message": "=Hi team, \nĐây là thông tin của Lead:\n- Tên khách hàng: {{ $('normalize_input').item.json.first_name }}\n- Công ty: {{ $('normalize_input').item.json.normalized_company_name }}\n- Dịch vụ quan tâm: {{ $('normalize_input').item.json.service_interest }}\n- Budget: {{ $('normalize_input').item.json.budget }}\n- Nhu cầu: {{ $('normalize_input').item.json.requirement_summary }}\n\nĐây là mẫu mail AI draft:\n- Subject: {{ $('set_subject_and_body').item.json.subject }}\n- Body: {{ $('set_subject_and_body').item.json.body }}\n\nBạn có đồng ý với nội dung email này không?\nNếu không đồng ý, bạn BẮT BUỘC PHẢI CUNG CẤP FEEDBACK để AI tiếp tục sửa nhé!",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Bạn có đồng ý nội dung email này không?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Vui lòng cung cấp feedback!",
+              "fieldType": "textarea",
+              "placeholder": "Bạn cần cung cấp feedback trong trường hợp không phê duyệt để AI tiếp tục chỉnh sửa"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6eabd1f6-6e0f-430d-9c40-091e7d19ed01",
+      "name": "human_in_the_loop",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3264,
+        -64
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1ed99ad9-5d8a-438c-9c64-b924a402a2b6",
+              "leftValue": "={{ ($json.data[\"Vui lòng cung cấp feedback!\"] ?? '').trim()}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3712,
+        32
+      ],
+      "id": "40bd247b-eeff-4869-ad78-b0e04dbebc1c",
+      "name": "if_no_feedback"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Email_Processing_Register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "review_feedback": "={{ $('human_in_the_loop').item.json.data[\"Vui lòng cung cấp feedback!\"] }}",
+            "email_body": "={{ $('set_subject_and_body').item.json.body }}",
+            "email_subject": "={{ $('set_subject_and_body').item.json.subject }}",
+            "recipient_email": "={{ $('normalize_input').item.json.normalized_email }}",
+            "current_status": "FEEDBACK_REQUIRED"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recipient_email",
+              "displayName": "recipient_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_feedback",
+              "displayName": "review_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gmail_message_id",
+              "displayName": "gmail_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4000,
+        -16
+      ],
+      "id": "5ce98ed0-6c42-4f1c-ae0b-d470c38f124a",
+      "name": "upsert_feedback_required"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Email_Processing_Register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "current_status": "SENT",
+            "logged_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "recipient_email": "={{ $('normalize_input').item.json.normalized_email }}",
+            "email_subject": "={{ $('set_subject_and_body').item.json.subject }}",
+            "email_body": "={{ $('set_subject_and_body').item.json.body }}",
+            "gmail_message_id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recipient_email",
+              "displayName": "recipient_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_feedback",
+              "displayName": "review_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "gmail_message_id",
+              "displayName": "gmail_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4000,
+        -208
+      ],
+      "id": "b97fa0e7-c1eb-4d61-8088-38e3454dfa34",
+      "name": "upsert_email_sent"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Email_Processing_Register"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $('normalize_input').item.json.intake_id }}",
+            "recipient_email": "={{ $('normalize_input').item.json.normalized_email }}",
+            "email_subject": "={{ $json.subject }}",
+            "email_body": "={{ $json.body }}",
+            "logged_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "current_status": "PENDING_REVIEW"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recipient_email",
+              "displayName": "recipient_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_feedback",
+              "displayName": "review_feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "gmail_message_id",
+              "displayName": "gmail_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3040,
+        -64
+      ],
+      "id": "eb6f80c0-40fc-417e-b11a-1e84a60d26a5",
+      "name": "upsert_pending_review"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Form_Responses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intake_id": "={{ $json.intake_id }}",
+            "qualification_status": "NEEDS_INFORMATION",
+            "qualification_reason": "invalid_email_or_phone",
+            "processed_at": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [
+            "intake_id"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "service_interest",
+              "displayName": "service_interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requirement_summary",
+              "displayName": "requirement_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "budget_range",
+              "displayName": "budget_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_email",
+              "displayName": "normalized_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_phone",
+              "displayName": "normalized_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "normalized_company_name",
+              "displayName": "normalized_company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "intake_id",
+              "displayName": "intake_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_status",
+              "displayName": "qualification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualification_reason",
+              "displayName": "qualification_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matched_lead_id",
+              "displayName": "matched_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4bdaf6fe-2c60-49bf-9e2c-25c72ccb21ed",
+      "name": "update_needs_information",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        96
+      ]
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "prepare_fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_fields": {
+      "main": [
+        [
+          {
+            "node": "normalize_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalize_input": {
+      "main": [
+        [
+          {
+            "node": "append_row_in_form_responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append_row_in_form_responses": {
+      "main": [
+        [
+          {
+            "node": "if_contact_validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_contact_validate": {
+      "main": [
+        [
+          {
+            "node": "look_up_normalized_email_in_lead_register",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "update_needs_information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "look_up_normalized_email_in_lead_register": {
+      "main": [
+        [
+          {
+            "node": "if_lead_already_exist?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_lead_already_exist?": {
+      "main": [
+        [
+          {
+            "node": "look_up_service_interest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "set_field_lead_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "look_up_service_interest": {
+      "main": [
+        [
+          {
+            "node": "limit_matched_service_interest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "limit_matched_service_interest": {
+      "main": [
+        [
+          {
+            "node": "if_duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_duplicate": {
+      "main": [
+        [
+          {
+            "node": "update_duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "update_ready_for_draft_existing_lead_new_inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_ready_for_draft_existing_lead_new_inquiry": {
+      "main": [
+        [
+          {
+            "node": "generate_email_reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate_email_reply": {
+      "main": [
+        [
+          {
+            "node": "set_subject_and_body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "generate_email_reply",
+            "type": "ai_outputParser",
+            "index": 0
+          },
+          {
+            "node": "revise_email_reply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_approval": {
+      "main": [
+        [
+          {
+            "node": "send_email_reply_to_lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "if_no_feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "revise_email_reply": {
+      "main": [
+        [
+          {
+            "node": "set_subject_and_body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_field_lead_id": {
+      "main": [
+        [
+          {
+            "node": "append_row_in_lead_register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append_row_in_lead_register": {
+      "main": [
+        [
+          {
+            "node": "update_ready_for_draft_for_new_lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_ready_for_draft_for_new_lead": {
+      "main": [
+        [
+          {
+            "node": "generate_email_reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_subject_and_body": {
+      "main": [
+        [
+          {
+            "node": "upsert_pending_review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "generate_email_reply",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "revise_email_reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "human_in_the_loop": {
+      "main": [
+        [
+          {
+            "node": "if_approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_no_feedback": {
+      "main": [
+        [
+          {
+            "node": "upsert_feedback_required",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "revise_email_reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email_reply_to_lead": {
+      "main": [
+        [
+          {
+            "node": "upsert_email_sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upsert_pending_review": {
+      "main": [
+        [
+          {
+            "node": "human_in_the_loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
