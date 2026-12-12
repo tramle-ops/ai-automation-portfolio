@@ -1,0 +1,2749 @@
+{
+  "name": "FS01_invoice_tracking",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "f02e1426-f3a2-423e-8c9a-511375a863f4",
+      "name": "watch_invoice_inbox_folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "c81a3d4d-65dd-46c0-ad7a-27359dd18243",
+      "name": "dowload_invoice_file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "b0d766f0-6483-4ad5-a6f7-36c9a3d92a03",
+                    "leftValue": "={{ ['png','jpg'].includes($json.fileExtension) }}",
+                    "rightValue": "png",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PNG/JPG"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.fileExtension }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "174965f5-50c1-48a2-8384-57b674ca084d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Other"
+        }
+      },
+      "id": "258c4075-247e-4d04-844e-f72c940e50cb",
+      "name": "switch_by_file_type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1a716750-a316-457a-9999-4c6583fd256f",
+              "leftValue": "={{ ($json.text ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1304fc91-68a5-4c14-b20f-c918e666641c",
+      "name": "if_text_extractable",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "supplier_id",
+              "description": "Đây là mã số thuế của nhà cung cấp"
+            },
+            {
+              "name": "supplier_name",
+              "description": "Đây là tên của nhà cung cấp"
+            },
+            {
+              "name": "invoice_number",
+              "description": "Đây là số hóa đơn"
+            },
+            {
+              "name": "invoice_date",
+              "type": "date",
+              "description": "Đây là ngày lập hóa đơn, yêu cầu trả về dạng yyyy-MM-dd"
+            },
+            {
+              "name": "due_date",
+              "type": "date",
+              "description": "Đây là hạn thanh toán,  yêu cầu trả về dạng yyyy-MM-dd"
+            },
+            {
+              "name": "currency",
+              "description": "đây là đơn vị tiền tệ"
+            },
+            {
+              "name": "subtotal",
+              "type": "number",
+              "description": "Đây là tổng tiền trước thuế"
+            },
+            {
+              "name": "tax_amount",
+              "type": "number",
+              "description": "Đây là tiền thuế"
+            },
+            {
+              "name": "total_amount",
+              "type": "number",
+              "description": "Đây là tổng thanh toán"
+            },
+            {
+              "name": "extraction_note",
+              "description": "Nếu không extract được hoặc thiếu trường extract ghi rõ ghi chú tại đây. Nếu không gặp vấn đề gì thì để trống"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5cd6cfd-09e6-4a10-8030-dfa3e193b7ee",
+      "name": "Information Extractor",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a07b51e-1628-4453-8d21-97622965b98e",
+              "name": "output.normalized_supplier_id",
+              "value": "={{ ($json.output.supplier_id ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b3dce0f0-3f6e-4ef1-91fb-0562b167bf93",
+              "name": "output.normalized_supplier_name",
+              "value": "={{ ($json.output.supplier_name ?? '').trim().replace(/\\s+/g,' ') }}",
+              "type": "string"
+            },
+            {
+              "id": "c18b0aaa-500d-4bb3-8335-4d957b51603c",
+              "name": "output.normalized_invoice_number",
+              "value": "={{ ($json.output.invoice_number ?? '').trim()}}",
+              "type": "string"
+            },
+            {
+              "id": "b383ef51-8e9e-460f-88e3-4ca39b91ec98",
+              "name": "output.normalized_currency",
+              "value": "={{ ($json.output.currency ?? '').trim().replace(/\\s+/g,'').toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "ac13eda6-fe4b-4334-b143-29f6f9bd7f0d",
+              "name": "output.source_file_id",
+              "value": "={{ $json.output.source_file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "25323b10-7017-45b2-b13e-9951156fa1af",
+              "name": "output.source_file_name",
+              "value": "={{ $json.output.source_file_name }}",
+              "type": "string"
+            },
+            {
+              "id": "62bdfec2-a2df-4e4a-9a78-fd479492a553",
+              "name": "output.source_file_url",
+              "value": "={{ $json.output.source_file_url }}",
+              "type": "string"
+            },
+            {
+              "id": "bdd64658-d13b-43fa-8dc2-e8c6504e1488",
+              "name": "output.received_at",
+              "value": "={{ $json.output.received_at.toDateTime().setZone('Asia/Ho_Chi_Minh').format('yyyy-MM-dd HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "excludeFields": "output.supplier_id, output.supplier_name, output.invoice_number, output.currency",
+        "options": {}
+      },
+      "id": "ad8d548c-a317-4929-b60c-26ddb4f2e453",
+      "name": "normalized_input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1920,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bd800993-57b5-42ba-bd9d-795e4cd0253e",
+              "leftValue": "={{ DateTime.fromFormat(\n  String($json.output?.invoice_date ?? '').trim(),\n  'yyyy-MM-dd'\n).isValid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0f611b03-7863-4fcb-a7a1-9a42dd70a754",
+              "leftValue": "={{ typeof $json.output.subtotal === 'number' && typeof $json.output.tax_amount === 'number' && typeof $json.output.total_amount === 'number' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "93b21f9f-f8c6-478b-a84a-6934ffb0077d",
+              "leftValue": "={{ !!$json.output.source_file_id && !!$json.output.source_file_name && !!$json.output.source_file_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7b4dfccd-06a7-4ec3-8e8e-ad2e501755ae",
+              "leftValue": "={{ $json.output.received_at ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "dateTime",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "35bce8df-17a9-4cea-a1a0-de0c92f910db",
+              "leftValue": "={{ $json.output.normalized_supplier_id ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "dc5257b6-e9ff-4cfa-a5c1-75afd16ac597",
+              "leftValue": "={{ $json.output.normalized_supplier_name ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a4c1e7d2-3b5f-4e8a-9c6d-1f2e3a4b5c61",
+              "leftValue": "={{ $json.output.normalized_invoice_number ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b7d2f8e3-4c6a-4f9b-8d7e-2a3b4c5d6e72",
+              "leftValue": "={{($json.output.normalized_currency ?? '')  }}",
+              "rightValue": "VND",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "f9437a78-e7be-453a-aa95-ec59203fbdb8",
+              "leftValue": "={{ Math.abs(($json.output.subtotal + $json.output.tax_amount) - $json.output.total_amount) < 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9d67b9f9-9448-4a01-b60a-e9310b2d6d79",
+              "leftValue": "={{$json.output.total_amount}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ee09ae71-9838-400e-99b7-6cb638432ed0",
+      "name": "if_valid_and_enough_information",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2144,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "supplier_id",
+              "lookupValue": "={{ $json.output.normalized_supplier_id }}"
+            },
+            {
+              "lookupColumn": "invoice_number",
+              "lookupValue": "={{ $json.output.normalized_invoice_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2368,
+        -320
+      ],
+      "id": "6c286862-669d-4844-9478-2602c372a5c4",
+      "name": "lookup_supplier_id_and_invoice_number",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9bcbb92c-f5c4-4d06-8c04-d4a50b50111f",
+              "leftValue": "={{$json}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2592,
+        -320
+      ],
+      "id": "f139fc99-c0dc-4486-bdac-d686a8594560",
+      "name": "if_they_are_existed"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "supplier_id": "={{ $('normalized_input').item.json.output.normalized_supplier_id }}",
+            "supplier_name": "={{ $('normalized_input').item.json.output.normalized_supplier_name }}",
+            "invoice_number": "={{ $('normalized_input').item.json.output.normalized_invoice_number }}",
+            "invoice_date": "={{ $('normalized_input').item.json.output.invoice_date }}",
+            "due_date": "={{ $('normalized_input').item.json.output.due_date }}",
+            "currency": "={{ $('normalized_input').item.json.output.normalized_currency }}",
+            "subtotal": "={{ $('normalized_input').item.json.output.subtotal }}",
+            "tax_amount": "={{ $('normalized_input').item.json.output.tax_amount }}",
+            "total_amount": "={{ $('normalized_input').item.json.output.total_amount }}",
+            "source_file_id": "={{ $('normalized_input').item.json.output.source_file_id }}",
+            "source_file_name": "={{ $('normalized_input').item.json.output.source_file_name }}",
+            "source_file_url": "={{ $('normalized_input').item.json.output.source_file_url }}",
+            "registered_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "registered_at",
+              "displayName": "registered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2816,
+        -224
+      ],
+      "id": "f96360cc-f5e2-4739-85bc-2579c00f5b25",
+      "name": "append_invoice_register"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_file_id": "={{ $('normalized_input').item.json.output.source_file_id }}",
+            "source_file_name": "={{ $('normalized_input').item.json.output.source_file_name }}",
+            "source_file_url": "={{ $('normalized_input').item.json.output.source_file_url }}",
+            "received_at": "={{ $('normalized_input').item.json.output.received_at }}",
+            "current_status": "REGISTERED",
+            "supplier_id": "={{ $('normalized_input').item.json.output.normalized_supplier_id }}",
+            "supplier_name": "={{ $('normalized_input').item.json.output.normalized_supplier_name }}",
+            "invoice_number": "={{ $('normalized_input').item.json.output.normalized_invoice_number }}",
+            "invoice_date": "={{ $('normalized_input').item.json.output.invoice_date }}",
+            "due_date": "={{ $('normalized_input').item.json.output.due_date }}",
+            "currency": "={{ $('normalized_input').item.json.output.normalized_currency }}",
+            "subtotal": "={{ $('normalized_input').item.json.output.subtotal }}",
+            "tax_amount": "={{ $('normalized_input').item.json.output.tax_amount }}",
+            "total_amount": "={{ $('normalized_input').item.json.output.total_amount }}",
+            "extraction_note": "={{ $('normalized_input').item.json.output.extraction_note }}",
+            "updated_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "status_reason": "={{\"\"}}",
+            "review_decision": "={{''}}"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3040,
+        -224
+      ],
+      "id": "4ef0b361-983c-4775-8458-d85eb2f974a2",
+      "name": "upsert_registered_invoice"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_file_id": "={{ $('normalized_input').item.json.output.source_file_id }}",
+            "source_file_name": "={{ $('normalized_input').item.json.output.source_file_name }}",
+            "source_file_url": "={{ $('normalized_input').item.json.output.source_file_url }}",
+            "received_at": "={{ $('normalized_input').item.json.output.received_at }}",
+            "current_status": "REVIEW_REQUIRED",
+            "status_reason": "DUPLICATE",
+            "supplier_id": "={{ $('normalized_input').item.json.output.normalized_supplier_id }}",
+            "supplier_name": "={{ $('normalized_input').item.json.output.normalized_supplier_name }}",
+            "invoice_number": "={{ $('normalized_input').item.json.output.normalized_invoice_number }}",
+            "invoice_date": "={{ $('normalized_input').item.json.output.invoice_date }}",
+            "due_date": "={{ $('normalized_input').item.json.output.due_date }}",
+            "currency": "={{ $('normalized_input').item.json.output.normalized_currency }}",
+            "subtotal": "={{ $('normalized_input').item.json.output.subtotal }}",
+            "tax_amount": "={{ $('normalized_input').item.json.output.tax_amount }}",
+            "total_amount": "={{ $('normalized_input').item.json.output.total_amount }}",
+            "extraction_note": "={{ $('normalized_input').item.json.output.extraction_note }}",
+            "updated_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "review_decision": "={{''}}"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2816,
+        -416
+      ],
+      "id": "2b5ab981-ef25-4e36-8256-6ac4855b5518",
+      "name": "upsert_duplicated_invoice"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_file_id": "={{ $('normalized_input').item.json.output.source_file_id }}",
+            "source_file_name": "={{ $('normalized_input').item.json.output.source_file_name }}",
+            "source_file_url": "={{ $('normalized_input').item.json.output.source_file_url }}",
+            "received_at": "={{ $('normalized_input').item.json.output.received_at }}",
+            "current_status": "REVIEW_REQUIRED",
+            "status_reason": "LACK_INFO_OR_INVALID_INVOICE",
+            "supplier_id": "={{ $('normalized_input').item.json.output.normalized_supplier_id }}",
+            "supplier_name": "={{ $('normalized_input').item.json.output.normalized_supplier_name }}",
+            "invoice_number": "={{ $('normalized_input').item.json.output.normalized_invoice_number }}",
+            "invoice_date": "={{ $('normalized_input').item.json.output.invoice_date }}",
+            "due_date": "={{ $('normalized_input').item.json.output.due_date }}",
+            "currency": "={{ $('normalized_input').item.json.output.normalized_currency }}",
+            "subtotal": "={{ $('normalized_input').item.json.output.subtotal }}",
+            "tax_amount": "={{ $('normalized_input').item.json.output.tax_amount }}",
+            "total_amount": "={{ $('normalized_input').item.json.output.total_amount }}",
+            "extraction_note": "={{ $('normalized_input').item.json.output.extraction_note }}",
+            "updated_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "review_decision": "={{''}}"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2368,
+        -128
+      ],
+      "id": "99851b2c-5b6d-43d5-a831-c89080ed75ce",
+      "name": "upsert_lack_or_invalid_info_invoice"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_file_id": "={{ $('watch_invoice_inbox_folder').item.json.id }}",
+            "source_file_name": "={{ $('watch_invoice_inbox_folder').item.json.name }}",
+            "source_file_url": "={{ $('switch_by_file_type').item.json.webViewLink }}",
+            "received_at": "={{ $('switch_by_file_type').item.json.createdTime.toDateTime().setZone('Asia/Ho_Chi_Minh').format('yyyy-MM-dd HH:mm:ss') }}",
+            "updated_at": "={{ $now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "current_status": "REVIEW_REQUIRED",
+            "status_reason": "NO_EXTRACTABLE_TEXT"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        80
+      ],
+      "id": "697638eb-88b9-4bb6-9f9b-7ea15584cf0d",
+      "name": "upsert_no_extractable_text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "30b4db42-e016-43c9-a29f-b720b6a83482",
+              "name": "text",
+              "value": "={{ $json['0'].content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        -320
+      ],
+      "id": "faead695-3f29-4d3b-80b5-83b2539779d2",
+      "name": "extract_text"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "dbd8d394-784b-4ef2-bd42-9312b2cc2f8e",
+      "name": "extract_from_file",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "text": "Đây là ảnh hóa đơn.\nNhiệm vụ duy nhất của bạn là trích xuất toàn bộ nội dung text trên ảnh và không cần viết gì thêm",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        -320
+      ],
+      "id": "84b5373d-3136-411b-a61d-95fddf9655e6",
+      "name": "analyze_image"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "event": "rowUpdate",
+        "options": {
+          "columnsToWatch": [
+            "review_decision"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -576
+      ],
+      "id": "c522d969-e5ca-44df-915f-6c501962f4f3",
+      "name": "Google Sheets Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3b5cf590-45a4-495b-9227-c064bb5633df",
+              "leftValue": "={{ ['APPROVE','REJECT'].includes($json.review_decision) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b3bb1d08-cf91-483c-a31e-9c879c61b91b",
+              "leftValue": "={{ $json.current_status }}",
+              "rightValue": "REVIEW_REQUIRED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        -576
+      ],
+      "id": "c7e52510-af7b-4e8d-aab9-6fc7e43a75a6",
+      "name": "filter_valid_review_decision"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "review_decision": "={{ $json.review_decision }}",
+            "updated_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "reviewed_by": "Accountant",
+            "reviewed_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "source_file_id": "={{ $json.source_file_id }}"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        -576
+      ],
+      "id": "7f2d65ab-0ef1-4007-94e1-9e7de3563146",
+      "name": "upsert_review_by_and_review_at"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "775fdd55-2796-46f1-ba62-365c45962e60",
+              "name": "output.source_file_id",
+              "value": "={{ $('filter_valid_review_decision').item.json.source_file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "31ebf51b-76d3-465b-8d18-7e65f91b149a",
+              "name": "output.source_file_name",
+              "value": "={{ $('filter_valid_review_decision').item.json.source_file_name }}",
+              "type": "string"
+            },
+            {
+              "id": "7cac1430-355a-4978-9f53-be11ceb90746",
+              "name": "output.source_file_url",
+              "value": "={{ $('filter_valid_review_decision').item.json.source_file_url }}",
+              "type": "string"
+            },
+            {
+              "id": "f2d4c16c-0daa-4f52-be35-d75b09a51d9c",
+              "name": "output.received_at",
+              "value": "={{ $('filter_valid_review_decision').item.json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "689d3ba7-4801-4fb8-9bb3-fb298d3fec68",
+              "name": "output.supplier_id",
+              "value": "={{ $('filter_valid_review_decision').item.json.supplier_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5a316a27-c934-431d-a09e-f3418b86c1c8",
+              "name": "output.supplier_name",
+              "value": "={{ $('filter_valid_review_decision').item.json.supplier_name }}",
+              "type": "string"
+            },
+            {
+              "id": "db407eca-ae06-42cf-b88d-85433f4cc218",
+              "name": "output.invoice_number",
+              "value": "={{ $('filter_valid_review_decision').item.json.invoice_number }}",
+              "type": "string"
+            },
+            {
+              "id": "a4611ed0-d8e2-4709-92be-d05097a8d1e2",
+              "name": "output.invoice_date",
+              "value": "={{ $('filter_valid_review_decision').item.json.invoice_date }}",
+              "type": "string"
+            },
+            {
+              "id": "88a25492-fb10-4c78-83e4-3b629c4a8593",
+              "name": "output.due_date",
+              "value": "={{ $('filter_valid_review_decision').item.json.due_date }}",
+              "type": "string"
+            },
+            {
+              "id": "52f95fcc-0c19-41cb-8438-33c4afbb878b",
+              "name": "output.currency",
+              "value": "={{ $('filter_valid_review_decision').item.json.currency }}",
+              "type": "string"
+            },
+            {
+              "id": "46958249-6235-42d0-a5ae-1f58442c858c",
+              "name": "output.subtotal",
+              "value": "={{ $('filter_valid_review_decision').item.json.subtotal }}",
+              "type": "number"
+            },
+            {
+              "id": "624173ff-1171-43f3-882e-0e2adafcf773",
+              "name": "output.tax_amount",
+              "value": "={{ $('filter_valid_review_decision').item.json.tax_amount }}",
+              "type": "number"
+            },
+            {
+              "id": "2000ffc9-0942-446f-b0d9-743734698aed",
+              "name": "output.total_amount",
+              "value": "={{ $('filter_valid_review_decision').item.json.total_amount }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1616,
+        -576
+      ],
+      "id": "9b26d14e-7afc-4e6c-8ca4-c5189ec1c182",
+      "name": "prepare_fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "231bd584-01ef-48cd-8761-195de662fdfd",
+              "leftValue": "={{ $json.review_decision }}",
+              "rightValue": "APPROVE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1392,
+        -576
+      ],
+      "id": "3b15de14-c8cf-4d5e-9e43-adda66714411",
+      "name": "if_approval"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        -112
+      ],
+      "id": "7855cedc-b1b8-45b5-bbf1-e9deaab7a2d5",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source_file_id": "={{ $('filter_valid_review_decision').item.json.source_file_id }}",
+            "updated_at": "={{$now.format('yyyy-MM-dd HH:mm:ss')}}",
+            "current_status": "REJECTED",
+            "review_decision": "={{''}}"
+          },
+          "matchingColumns": [
+            "source_file_id"
+          ],
+          "schema": [
+            {
+              "id": "source_file_id",
+              "displayName": "source_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file_name",
+              "displayName": "source_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_file_url",
+              "displayName": "source_file_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "current_status",
+              "displayName": "current_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_reason",
+              "displayName": "status_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "supplier_id",
+              "displayName": "supplier_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "supplier_name",
+              "displayName": "supplier_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "extraction_note",
+              "displayName": "extraction_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "review_decision",
+              "displayName": "review_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reviewed_by",
+              "displayName": "reviewed_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        -432
+      ],
+      "id": "fd464dbc-04e5-43bd-a1af-c642239a58a9",
+      "name": "update_current_status_rejected"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c173d704-90c3-463b-9804-cefe0fad1dfd",
+              "name": "output.source_file_id",
+              "value": "={{ $('watch_invoice_inbox_folder').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "edbfe674-5d17-4e74-89b9-cf86347b47ba",
+              "name": "output.source_file_name",
+              "value": "={{ $('watch_invoice_inbox_folder').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9af6306b-1333-4f5f-865a-f5e9bb66d056",
+              "name": "output.source_file_url",
+              "value": "={{ $('watch_invoice_inbox_folder').item.json.webViewLink }}",
+              "type": "string"
+            },
+            {
+              "id": "611341af-00d1-4faf-9d3b-161c99c57447",
+              "name": "output.received_at",
+              "value": "={{ $('watch_invoice_inbox_folder').item.json.createdTime }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1472,
+        -320
+      ],
+      "id": "1db904db-fa9c-4654-890d-08ef517c8225",
+      "name": "prepare_field_to_normalize"
+    }
+  ],
+  "connections": {
+    "watch_invoice_inbox_folder": {
+      "main": [
+        [
+          {
+            "node": "dowload_invoice_file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dowload_invoice_file": {
+      "main": [
+        [
+          {
+            "node": "switch_by_file_type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "switch_by_file_type": {
+      "main": [
+        [
+          {
+            "node": "analyze_image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "extract_from_file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "if_text_extractable": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "upsert_no_extractable_text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "prepare_field_to_normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normalized_input": {
+      "main": [
+        [
+          {
+            "node": "if_valid_and_enough_information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_valid_and_enough_information": {
+      "main": [
+        [
+          {
+            "node": "lookup_supplier_id_and_invoice_number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "upsert_lack_or_invalid_info_invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lookup_supplier_id_and_invoice_number": {
+      "main": [
+        [
+          {
+            "node": "if_they_are_existed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_they_are_existed": {
+      "main": [
+        [
+          {
+            "node": "upsert_duplicated_invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "append_invoice_register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append_invoice_register": {
+      "main": [
+        [
+          {
+            "node": "upsert_registered_invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract_text": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract_from_file": {
+      "main": [
+        [
+          {
+            "node": "if_text_extractable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analyze_image": {
+      "main": [
+        [
+          {
+            "node": "extract_text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "filter_valid_review_decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter_valid_review_decision": {
+      "main": [
+        [
+          {
+            "node": "upsert_review_by_and_review_at",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upsert_review_by_and_review_at": {
+      "main": [
+        [
+          {
+            "node": "if_approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_fields": {
+      "main": [
+        [
+          {
+            "node": "normalized_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if_approval": {
+      "main": [
+        [
+          {
+            "node": "prepare_fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "update_current_status_rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_field_to_normalize": {
+      "main": [
+        [
+          {
+            "node": "normalized_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}
