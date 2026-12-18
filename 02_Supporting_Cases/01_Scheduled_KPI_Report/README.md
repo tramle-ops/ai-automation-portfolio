@@ -58,7 +58,6 @@ See the [full test log](docs/SC03_v4_Scheduled_Sheet_Processor_Test_Log.md).
 - [Public workflow JSON](workflows/SC03_v4_Scheduled_Sheet_Processor.json)
 - [Sample input data](sample_data/KPI_Input_sample.csv)
 - [Test log](docs/SC03_v4_Scheduled_Sheet_Processor_Test_Log.md)
-- [N8N101 certificate](../../04_Certificates/N8N/01_N8N101_Certificate.pdf)
 
 ## Setup
 
