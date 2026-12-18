@@ -84,8 +84,10 @@ SC05_Service_Ticket_Intake/
 
 The public workflow files are templates: credentials, the source spreadsheet URL/ID, workflow IDs, and instance metadata have been removed. All workflows are inactive on import.
 
+For detailed setup instructions, see the [Runbook](docs/Runbook.md).
+
 1. Create a Google Sheet with two tabs named `Ticket_Register` and `Email_Delivery_Log`, using the columns referenced by the Google Sheets mappings.
-2. Import `SC05_Route_And_Register_Ticket.json` first, then `SC05_Service_Ticket_Intake.json`, and finally `SC05_Reprocess.json`.
+2. Import [SC05_Route_And_Register_Ticket.json](workflows/SC05_Route_And_Register_Ticket.json) first, then [SC05_Service_Ticket_Intake.json](workflows/SC05_Service_Ticket_Intake.json), and finally [SC05_Reprocess.json](workflows/SC05_Reprocess.json).
 3. In every Google Sheets or Google Sheets Trigger node, select your own credential and replace `REPLACE_WITH_YOUR_GOOGLE_SHEET_URL` with the URL of your Sheet. Select the appropriate tab where prompted.
 4. In the `Call SC05_Route_And_Register_Ticket` node and the `Reprocess via SC05_Route_And_Register_Ticket` node, select the imported `SC05_Route_And_Register_Ticket` workflow.
 5. In the `SendRequestInformationEmail` node, select your own Gmail credential before testing customer follow-up.
