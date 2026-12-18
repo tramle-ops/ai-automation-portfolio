@@ -10,18 +10,15 @@ I am developing practical AI automation skills to help SMEs improve repetitive w
 
 - Operations and process coordination
 - Google Sheets
-- Basic Google Apps Script
-- Make Foundation
-- AI workflow design fundamentals
+- Basic Google Apps Script (AI-assisted)
+- Make (Foundation level)
 
 ## 12-Week Goal
 
-By December 2026, I aim to complete:
+By December 2026, I aim to build a professional AI Automation portfolio featuring:
 
-- 4 flagship automation case studies
-- 6 supporting case studies
-- An end-to-end SME automation system
-- A professional AI Automation portfolio
+- 3 flagship case studies (n8n workflows with AI integration)
+- 3 supporting case studies (standard n8n workflows without AI)
 
 ## Projects
 
