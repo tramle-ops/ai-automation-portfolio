@@ -131,13 +131,15 @@ Three executed tests are documented in [`docs/FS02_TEST_LOG.md`](docs/FS02_TEST_
 
 ## Public-safe setup
 
-1. Import both sanitized workflow exports while inactive.
+1. Import the [Knowledge Ingestion workflow](workflows/FS02_01_Knowledge_Ingestion.json) and the [Email Response Routing workflow](workflows/FS02_02_Email_Response_Routing.json). Keep both workflows inactive during setup.
 2. Configure Google Drive, Gmail, Google Sheets, Supabase, OpenAI, Gemini, and Telegram credentials. The exports contain no credentials or pinned test data.
 3. Point Knowledge Ingestion to a designated Drive folder; configure table `documents` and query `match_documents` in Supabase.
 4. Create the processed-email log with the listed headers and enable **Always Output Data** on the lookup node.
 5. Check that Gmail reply and draft render HTML correctly in your n8n version.
 6. Replace all placeholder resource IDs, URLs, and chat IDs with local resources.
 7. Activate only one copy of Email Response Routing for each inbox.
+
+For detailed configuration and troubleshooting, see the [FS02 Runbook](docs/FS02_RUNBOOK.md).
 
 ## Repository structure
 
