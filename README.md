@@ -23,7 +23,7 @@ Based in Vietnam, I'm looking for a full-time remote role with an automation age
 ## Tools and practices
 
 - **Workflow platform:** n8n.
-- **Integrations:** Google Drive, Google Sheets, Gmail, Telegram, Supabase, and OpenAI.
+- **Integrations:** Google Drive, Google Sheets, Gmail, Telegram, Supabase, OpenAI, and Germini.
 - **Workflow controls:** data validation, duplicate checks, human approval, and exception routing.
 - **Documentation:** setup instructions, test scenarios, recorded results, and screenshots.
 
