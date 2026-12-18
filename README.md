@@ -22,10 +22,12 @@ Based in Vietnam, I'm looking for a full-time remote role with an automation age
 
 ## Tools and practices
 
-- **Workflow platform:** n8n.
-- **Integrations:** Google Drive, Google Sheets, Gmail, Telegram, Supabase, OpenAI, and Germini.
-- **Workflow controls:** data validation, duplicate checks, human approval, and exception routing.
-- **Documentation:** setup instructions, test scenarios, recorded results, and screenshots.
+- **n8n workflow design** — Built workflows with form, email, and scheduled triggers, plus reusable sub-workflows.
+- **Integrations** — Google Drive, Google Sheets, Gmail, Telegram, Supabase, OpenAI, and Gemini.
+- **AI workflow automation** — Extracted invoice data from PDFs and images, classified inbound emails, and answered customer questions using retrieval-augmented generation (RAG). Used structured LLM outputs to draft and revise sales emails.
+- **Data transformation and reporting** — Normalized input data, matched records using exact criteria, and automated KPI calculations and reporting.
+- **Workflow controls** — Implemented input validation, duplicate checks, exception routing, and a human-in-the-loop (HITL) workflow that lets reviewers request revisions and sends sales emails only after approval.
+- **Testing and handoff** — Documented expected and actual results in test logs and provided runbooks and sanitized workflow exports.
 
 These selected projects use sample data. Each case README describes its scope and points to the workflow files and supporting documentation. I add new projects as I build and test them.
 
